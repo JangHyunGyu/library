@@ -54,7 +54,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 
@@ -77,16 +77,20 @@
 <body>
     <div class="sunlight-overlay"></div>
 
-    <button class="settings-btn" onclick="toggleSettings()" aria-label="설정">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-        </svg>
-    </button>
-
     <header class="library-header">
-        <nav class="top-nav">
-            <a href="https://myoseon.kr" class="home-link">Home</a>
+        <nav class="top-nav site-bar" aria-label="전역 탐색">
+            <a href="https://myoseon.kr" class="site-brand">MYOSEON</a>
+            <div class="site-nav-links">
+                <a href="https://myoseon.kr" class="home-link">Home</a>
+                <a href="https://art.myoseon.kr" class="home-link">Art</a>
+                <a href="https://photo.myoseon.kr" class="home-link">Photo</a>
+                <button type="button" class="settings-btn" onclick="toggleSettings()" aria-label="설정">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
         </nav>
         <h1 class="library-title">Myoseon's Stories</h1>
     </header>
@@ -168,7 +172,7 @@
             <div class="flip-page"></div>
             <div class="flip-page"></div>
 
-            <button class="close-btn" onclick="closeBook()">&times;</button>
+            <button type="button" class="close-btn" onclick="closeBook()" aria-label="도서 닫기">&times;</button>
 
             <div class="story-container" id="story-container">
                 <h2 id="modal-title">제목</h2>
@@ -179,9 +183,9 @@
 
             <!-- Navigation Controls -->
             <div class="book-nav">
-                <button id="prev-btn" class="nav-btn" onclick="changePage(-1)">&#10094;</button>
+                <button type="button" id="prev-btn" class="nav-btn" onclick="changePage(-1)" aria-label="이전 페이지">&#10094;</button>
                 <span id="page-indicator">1 / 1</span>
-                <button id="next-btn" class="nav-btn" onclick="changePage(1)">&#10095;</button>
+                <button type="button" id="next-btn" class="nav-btn" onclick="changePage(1)" aria-label="다음 페이지">&#10095;</button>
             </div>
         </div>
     </div>
@@ -191,24 +195,24 @@
         <div class="settings-panel">
             <div class="settings-header">
                 <h3>설정</h3>
-                <button class="settings-close-btn" onclick="toggleSettings()">&times;</button>
+                <button type="button" class="settings-close-btn" onclick="toggleSettings()" aria-label="설정 닫기">&times;</button>
             </div>
             <div class="settings-body">
                 <div class="settings-item">
                     <div class="settings-item-row">
                         <span class="settings-label">효과음</span>
                         <label class="toggle-switch">
-                            <input type="checkbox" id="sfx-toggle" checked onchange="onSfxToggle(this.checked)">
+                            <input type="checkbox" id="sfx-toggle" aria-label="페이지 넘김 효과음" checked onchange="onSfxToggle(this.checked)">
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
                     <div class="settings-item-row volume-row" id="sfx-volume-row">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                             <path d="M15.54 8.46a5 5 0 010 7.07"/>
                             <path d="M19.07 4.93a10 10 0 010 14.14"/>
                         </svg>
-                        <input type="range" id="sfx-volume" min="0" max="100" value="70" oninput="onSfxVolume(this.value)">
+                        <input type="range" id="sfx-volume" aria-label="효과음 음량" min="0" max="100" value="70" oninput="onSfxVolume(this.value)">
                         <span id="sfx-volume-label" class="volume-label">70%</span>
                     </div>
                 </div>

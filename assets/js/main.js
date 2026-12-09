@@ -986,8 +986,21 @@ document.getElementById('book-modal').addEventListener('click', (e) => {
     }
 });
 
-// Add random slight rotation to books for realism
+// Add random slight rotation to books for realism & keyboard accessibility
 document.querySelectorAll('.book').forEach(book => {
+    const titleEl = book.querySelector('.spine-title');
+    if (titleEl && !book.getAttribute('aria-label')) {
+        book.setAttribute('aria-label', `${titleEl.textContent.trim()} 읽기`);
+    }
+    book.setAttribute('role', 'button');
+    book.setAttribute('tabindex', '0');
+    book.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            book.click();
+        }
+    });
+
     const randomRot = (Math.random() - 0.5) * 2; // -1 to 1 degree
     book.style.setProperty('--random-rotate', `${randomRot}deg`);
     
@@ -998,6 +1011,28 @@ document.querySelectorAll('.book').forEach(book => {
         book.style.setProperty('--transform-origin', 'bottom right');
     } else {
         book.style.setProperty('--transform-origin', 'bottom left');
+    }
+});
+
+// Close modal on Escape and allow arrow keys for page navigation
+document.addEventListener('keydown', (e) => {
+    const settingsModal = document.getElementById('settings-modal');
+    const bookModal = document.getElementById('book-modal');
+
+    if (e.key === 'Escape') {
+        if (settingsModal && !settingsModal.hidden) {
+            toggleSettings();
+            return;
+        }
+        if (bookModal && !bookModal.hidden) {
+            closeBook();
+        }
+    } else if (bookModal && !bookModal.hidden) {
+        if (e.key === 'ArrowLeft') {
+            changePage(-1);
+        } else if (e.key === 'ArrowRight') {
+            changePage(1);
+        }
     }
 });
 
