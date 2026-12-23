@@ -163,6 +163,22 @@ console.log('\n[6] JavaScript');
 const mainJs = readFile('assets/js/main.js');
 check(mainJs.length > 1000, `main.js has content (${mainJs.length} chars)`, 'main.js appears empty or too small');
 
+check(
+  mainJs.includes("querySelector('.book-title')") && indexHtml.includes('class="book-title"'),
+  'Book label selector matches index.html',
+  'Book label selector does not match index.html'
+);
+check(
+  !/\.scrollBy\(/.test(mainJs) && !/container\.clientWidth - padding/.test(mainJs),
+  'Page turns use absolute, fractional column positions',
+  'Page turns accumulate rounding drift (scrollBy or rounded clientWidth)'
+);
+check(
+  ['modal', 'settings-overlay'].every(c => new RegExp(`\\.${c}\\[hidden\\]\\s*\\{[^}]*visibility:\\s*hidden`).test(css)),
+  'Closed dialogs leave the Tab order',
+  'Closed dialogs stay focusable'
+);
+
 // ──────────────────────────────────────────────
 //  7. robots.txt & sitemap.xml
 // ──────────────────────────────────────────────

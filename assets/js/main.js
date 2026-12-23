@@ -769,6 +769,22 @@ function setPaperSkin(skinId) {
     applyPaperSkin(skinId);
 }
 
+// 읽던 위치 비율(0~1), 화면 크기가 바뀐 뒤 같은 대목을 찾는 기준
+let readingRatio = 0;
+// 책을 닫을 때 초점을 돌려줄 요소
+let bookOpener = null;
+
+// 본문 뒤 화면의 초점 이동 차단·해제
+function setPageInert(isInert) {
+    document.querySelectorAll('.library-header, .bookshelf-container').forEach(el => {
+        if (isInert) {
+            el.setAttribute('inert', '');
+        } else {
+            el.removeAttribute('inert');
+        }
+    });
+}
+
 function openBook(storyId) {
     const modal = document.getElementById('book-modal');
     const title = document.getElementById('modal-title');
@@ -779,6 +795,9 @@ function openBook(storyId) {
     if (story) {
         title.textContent = story.title;
         body.innerHTML = story.content;
+        if (modal.hidden) {
+            bookOpener = document.activeElement;
+        }
         modal.hidden = false;
         document.body.style.overflow = 'hidden'; // Prevent background scrolling
         
@@ -786,13 +805,23 @@ function openBook(storyId) {
         
         // Reset scroll position
         container.scrollLeft = 0;
+        readingRatio = 0;
+        
+        // 책장에 초점이 남으면 Space·Enter에 책이 다시 열려 본문으로 이동
+        container.focus({ preventScroll: true });
+        setPageInert(true);
         
         // Use rAF to ensure DOM is painted before calculating column layout.
         // Double-rAF guarantees the browser has completed at least one paint cycle.
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                updateColumnLayout();
-                updatePageIndicator();
+                relayoutPages();
+                // 늦게 도착한 글꼴로 본문 길이가 바뀐 경우의 재계산
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => {
+                        if (!modal.hidden) relayoutPages();
+                    });
+                }
             });
         });
     }
@@ -803,6 +832,13 @@ function closeBook() {
     playSound(sfx.bookClose);
     modal.hidden = true;
     document.body.style.overflow = '';
+    
+    // inert 해제 후에만 책장으로 초점 복귀 가능
+    setPageInert(false);
+    if (bookOpener && bookOpener !== document.body) {
+        bookOpener.focus({ preventScroll: true });
+    }
+    bookOpener = null;
 }
 
 function updateColumnLayout() {
@@ -812,8 +848,9 @@ function updateColumnLayout() {
     const style = window.getComputedStyle(container);
     const paddingLeft = parseFloat(style.paddingLeft);
     const paddingRight = parseFloat(style.paddingRight);
-    // clientWidth includes padding, so subtract it to get content box width
-    const contentWidth = container.clientWidth - paddingLeft - paddingRight;
+    // clientWidth는 정수로 반올림돼 쪽마다 오차가 쌓이므로 소수점 너비 사용(border-box 기준)
+    const contentWidth = parseFloat(style.width) - paddingLeft - paddingRight
+        - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
     
     // Set column width to exactly the content width
     container.style.columnWidth = `${contentWidth}px`;
@@ -822,6 +859,16 @@ function updateColumnLayout() {
     const gap = parseFloat(style.columnGap) || 0;
     container.dataset.columnGap = gap;
     container.dataset.contentWidth = contentWidth;
+}
+
+// 단 너비 재계산 후 읽던 쪽의 시작 위치로 정렬
+function relayoutPages() {
+    const container = document.getElementById('story-container');
+    updateColumnLayout();
+    const metrics = getPageMetrics(container);
+    const pageIndex = Math.min(Math.round(readingRatio * metrics.totalPages), metrics.totalPages - 1);
+    container.scrollLeft = pageIndex * metrics.step;
+    updatePageIndicator();
 }
 
 let isFlipping = false;
@@ -889,10 +936,10 @@ function changePage(direction) {
     // No need to sync scroll for blank page
     
     // Immediately scroll the real container to the next page
-    container.scrollBy({
-        left: direction * scrollAmount,
-        behavior: 'auto'
-    });
+    // 상대 이동은 매번 정수로 반올림되므로 쪽 번호 기준의 절대 위치 사용
+    container.scrollLeft = (Math.round(currentScroll / scrollAmount) + direction) * scrollAmount;
+    const metrics = getPageMetrics(container);
+    readingRatio = (metrics.currentPage - 1) / metrics.totalPages;
     updatePageIndicator();
     
     // Animate the clone flipping away
@@ -908,12 +955,8 @@ function changePage(direction) {
     }, 600); // Match CSS animation duration
 }
 
-function updatePageIndicator() {
-    const container = document.getElementById('story-container');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const indicator = document.getElementById('page-indicator');
-    
+// 한 쪽의 이동 폭, 현재 쪽, 전체 쪽수 계산
+function getPageMetrics(container) {
     const contentWidth = parseFloat(container.dataset.contentWidth) || container.clientWidth;
     const gap = parseFloat(container.dataset.columnGap) || 0;
     const scrollAmount = contentWidth + gap;
@@ -929,6 +972,16 @@ function updatePageIndicator() {
     
     const currentPage = Math.round(container.scrollLeft / scrollAmount) + 1;
     const totalPages = Math.max(1, Math.ceil((totalScrollableWidth + 1) / scrollAmount));
+    
+    return { step: scrollAmount, currentPage, totalPages };
+}
+
+function updatePageIndicator() {
+    const container = document.getElementById('story-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const indicator = document.getElementById('page-indicator');
+    const { currentPage, totalPages } = getPageMetrics(container);
     
     indicator.textContent = `${currentPage} / ${totalPages}`;
     
@@ -950,11 +1003,10 @@ document.getElementById('story-container').addEventListener('click', (e) => {
     }
 });
 
-// Update indicator on resize
+// Keep the reading position aligned on resize
 window.addEventListener('resize', () => {
     if (!document.getElementById('book-modal').hidden) {
-        updateColumnLayout();
-        updatePageIndicator();
+        relayoutPages();
     }
 });
 
@@ -988,7 +1040,7 @@ document.getElementById('book-modal').addEventListener('click', (e) => {
 
 // Add random slight rotation to books for realism & keyboard accessibility
 document.querySelectorAll('.book').forEach(book => {
-    const titleEl = book.querySelector('.spine-title');
+    const titleEl = book.querySelector('.book-title');
     if (titleEl && !book.getAttribute('aria-label')) {
         book.setAttribute('aria-label', `${titleEl.textContent.trim()} 읽기`);
     }

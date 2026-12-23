@@ -225,6 +225,12 @@ body {
     transition: opacity 0.25s ease;
 }
 
+/* 닫힌 창의 초점·낭독 제외, 사라지는 효과가 끝난 뒤 숨김 */
+.settings-overlay[hidden] {
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
 .settings-overlay:not([hidden]) {
     opacity: 1;
     pointer-events: auto;
@@ -706,6 +712,11 @@ body {
     transition: opacity 0.3s ease;
 }
 
+.modal[hidden] {
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
 .modal:not([hidden]) {
     opacity: 1;
     pointer-events: auto;
@@ -879,6 +890,11 @@ body {
        iOS Safari drops CSS column content when columns + 3D transforms combine. */
     -webkit-transform-style: flat;
     transform-style: flat;
+}
+
+/* 스크립트로만 초점을 받는 본문 영역 */
+.story-container:focus {
+    outline: none;
 }
 
 /* Page Flip Animations */
