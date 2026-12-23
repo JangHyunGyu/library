@@ -865,7 +865,10 @@ function updateColumnLayout() {
 function relayoutPages() {
     const container = document.getElementById('story-container');
     updateColumnLayout();
+    container.style.removeProperty('--page-end');
     const metrics = getPageMetrics(container);
+    // Safari는 scrollWidth에 오른쪽 여백이 빠져 마지막 쪽이 덜 넘어가므로 끝 지점을 직접 지정
+    container.style.setProperty('--page-end', `${(metrics.totalPages - 1) * metrics.step + container.clientWidth - 1}px`);
     const pageIndex = Math.min(Math.round(readingRatio * metrics.totalPages), metrics.totalPages - 1);
     container.scrollLeft = pageIndex * metrics.step;
     updatePageIndicator();

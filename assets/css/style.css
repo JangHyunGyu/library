@@ -892,6 +892,20 @@ body {
     transform-style: flat;
 }
 
+/* 마지막 쪽까지 스크롤 범위를 확보하는 빈 점, 위치는 relayoutPages에서 지정 */
+.story-container {
+    position: relative;
+}
+
+.story-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--page-end, 0);
+    width: 1px;
+    height: 1px;
+}
+
 /* 스크립트로만 초점을 받는 본문 영역 */
 .story-container:focus {
     outline: none;
